@@ -6,9 +6,9 @@ from dotenv import load_dotenv
 
 from apartment_post_filter import ApartmentFilter, PostFilter
 
-load_dotenv("../.env")
+load_dotenv(".env")
 
-with open('../apartments_finder_config.json', encoding='utf-8') as f:
+with open('apartments_finder_config.json', encoding='utf-8') as f:
     _apartments_finder_config: Dict[str, Any] = json.load(f)
 
 

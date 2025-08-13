@@ -4,8 +4,8 @@ import openai
 from config import config
 
 from entities import ApartmentPost
-from apartments_finder.exceptions import EnrichApartmentPostError
-from apartments_finder.logger import logger
+from exceptions import EnrichApartmentPostError
+from logger import logger
 
 openai.api_key = config.OPENAI_API_KEY
 
@@ -46,7 +46,7 @@ class ApartmentPostEnricher:
         ]
 
         response = openai.ChatCompletion.create(
-            model="gpt-3.5-turbo-0613",
+            model="gpt-5-nano",
             messages=messages,
             functions=self.functions,
             function_call={"name": "build_apartment_data"},

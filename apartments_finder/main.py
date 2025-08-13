@@ -2,12 +2,12 @@ import asyncio
 
 import telegram
 
-from apartments_finder.apartment_post_enricher import (ApartmentPostEnricher)
-from apartments_finder.apartment_post_filter import (ApartmentPostFilterer)
-from apartments_finder.apartments_scraper import BrowserUseComScraper, ApartmentsScraper
-from apartments_finder.config import config
-from apartments_finder.exceptions import EnrichApartmentPostError
-from apartments_finder.logger import logger
+from apartment_post_enricher import (ApartmentPostEnricher)
+from apartment_post_filter import (ApartmentPostFilterer)
+from apartments_scraper import BrowserUseComScraper, ApartmentsScraper
+from config import config
+from exceptions import EnrichApartmentPostError
+from logger import logger
 
 bot = telegram.Bot(config.TELEGRAM_BOT_API_KEY)
 apartment_scraper: ApartmentsScraper = BrowserUseComScraper(

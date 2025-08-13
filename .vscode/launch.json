@@ -1,0 +1,18 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug Apartments Finder",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/apartments_finder/main.py",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}"
+            },
+            "python": "${workspaceFolder}/venv/bin/python",
+            "cwd": "${workspaceFolder}"
+        }
+    ]
+} 

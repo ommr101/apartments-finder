@@ -1,5 +1,4 @@
-python-dotenv==1.0.0
-openai==0.27.8
-python-telegram-bot==20.3
-browser-use
+openai~=1.99.2
+python-telegram-bot~=22.3
+browser-use~=0.5.11
 python-dateutil

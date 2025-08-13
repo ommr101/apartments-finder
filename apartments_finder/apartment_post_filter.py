@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 from typing import List
 
 from entities import ApartmentFilter, PostFilter, ApartmentPost
-from apartments_finder.logger import logger
+from logger import logger
 
 
 class ApartmentPostFilterer:

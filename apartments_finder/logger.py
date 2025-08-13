@@ -16,7 +16,4 @@ file_handler.setLevel(logging.INFO)
 file_handler.setFormatter(
     logging.Formatter("%(asctime)s - %(levelname)s - %(message)s")
 )
-logging.getLogger().addHandler(file_handler)
-
-
-logging.getLogger("facebook_scraper").setLevel(logging.ERROR)
+logger.addHandler(file_handler)

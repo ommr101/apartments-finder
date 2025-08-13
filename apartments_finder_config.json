@@ -1,7 +1,7 @@
 {
   "apartment_filters": [
     {
-      "min_rooms": 2,
+      "min_rooms": 1,
       "max_rooms": 3,
       "min_rent": 4000,
       "max_rent": 6000
@@ -17,7 +17,7 @@
       "max_post_text_len": 800
     }
   ],
-  "max_posts_to_enrich_in_run": 20,
-  "posts_per_group_limit": 30,
+  "max_posts_to_enrich_in_run": 2,
+  "posts_per_group_limit": 2,
   "total_posts_limit": 300
 }
