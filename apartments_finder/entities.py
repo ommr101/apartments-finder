@@ -31,8 +31,8 @@ class PostFilter:
 @dataclasses.dataclass
 class ApartmentPost:
     post_original_text: str
-    post_url: str
-    post_date: datetime
+    post_url: str = ''
+    post_date: datetime = datetime.now()
     rooms: float = 0
     location: str = ''
     rent: int = 0

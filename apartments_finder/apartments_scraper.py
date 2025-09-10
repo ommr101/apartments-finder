@@ -25,12 +25,12 @@ class BrowserUseComScraper(ApartmentsScraper):
         prompt = self._create_prompt(username, password, group_ids, posts_per_group_limit)                
         
         initial_actions = [
-	        {'go_to_url': {'url': 'https://www.facebook.com'}}
+	        {'go_to_url': {'url': f'https://www.facebook.com/groups/{list(group_ids)[0]}/?sorting_setting=CHRONOLOGICAL'}}
         ]
         
         browser_session = BrowserSession(
             browser_type="chrome",
-            headless=True
+            headless=False
         )
         
         self._agent = Agent(
@@ -75,19 +75,17 @@ class BrowserUseComScraper(ApartmentsScraper):
 
     @staticmethod
     def _create_prompt(username, password, group_ids, posts_per_group_limit) -> str:
+        # 1. If you are already logged in, skip this step, otherwise log in with the username '{username}' and password '{password}'. You will need to find the username and password input fields and the login button.
         group_ids_str = ", ".join(f'"{g}"' for g in group_ids)
         return f"""
-Please perform the following task in a single browser session:
-1. If you are already logged in, skip this step, otherwise log in with the username '{username}' and password '{password}'. You will need to find the username and password input fields and the login button.
-2. After logging in, iterate through the following list of Facebook group IDs: [{group_ids_str}].
+1. Please perform the following task in a single browser session:
+2. Iterate through the following list of Facebook group IDs: [{group_ids_str}].
 3. For each group ID in the list, navigate to its group page (e.g., https://www.facebook.com/groups/GROUP_ID/?sorting_setting=CHRONOLOGICAL). Overall you will check {len(group_ids)} groups and not more!.
 4. Once on a group page, please scrape the {posts_per_group_limit} most recent posts.
 5. For each post you find:
-  5.1. If there is a see more button, click it  
-  5.2. Click the timestamp of the post
-  5.3. Extract the following information
-    - The full text content of the post.
-    - The URL of the post which is the current URL of the browser.
+  5.1. If there is a see more button, click it    
+  5.2. Extract the following information
+    - The full text content of the post.    
     - The timestamp of the post. If the timestamp is not a standard format, try your best and estimate it according to the post timestamp as it appears. 
 6. After scraping the {posts_per_group_limit} posts from each of the {len(group_ids)} groups, please return all the data as a single JSON array. Each element in the array should be an object with the following keys: "post_original_text", "post_url", "post_date".
 
