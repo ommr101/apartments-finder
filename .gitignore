@@ -3,3 +3,6 @@ app.log
 .idea/
 __pycache__/
 /start.bat
+venv
+launch.json
+.vscode

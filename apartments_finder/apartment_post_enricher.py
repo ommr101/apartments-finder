@@ -1,92 +1,67 @@
+import asyncio
+import datetime
 import json
 
 import openai
+from pydantic import BaseModel, Field
 from config import config
 
 from entities import ApartmentPost
-from apartments_finder.exceptions import EnrichApartmentPostError
-from apartments_finder.logger import logger
+from exceptions import EnrichApartmentPostError
+from logger import logger
 
 openai.api_key = config.OPENAI_API_KEY
 
 
+class ApartmentData(BaseModel):
+    rooms: float = Field(description="The number of rooms, e.g. 3.5")
+    location: str = Field(description="The location of the apartment, e.g. Tel Aviv, Hamashbir 4")
+    rent: int = Field(description="The rent of the apartment e.g. 6200")
+
+
 class ApartmentPostEnricher:
-    functions = [
-        {
-            "name": "build_apartment_data",
-            "description": "Returns the number of rooms, location and rent",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "rooms": {
-                        "type": "number",
-                        "description": "The number of rooms, e.g. 3.5",
-                    },
-                    "location": {
-                        "type": "string",
-                        "description": "The location of the apartment, e.g. Tel Aviv, Hamashbir 4",
-                    },
-                    "rent": {
-                        "type": "integer",
-                        "description": "The rent of the apartment e.g. 6200",
-                    },
-                },
-                "required": ["number_of_rooms", "rent"],
-            },
-        }
-    ]
 
     async def enrich(self, apartment_post: ApartmentPost):
         messages = [
             {
+                "role": "system",
+                "content": "You are an expert data extraction assistant. Your task is to accurately extract all specified entities from the user's message and return them in the requested JSON format.",
+            },
+            {
                 "role": "user",
-                "content": f"Can you extract from the text the number of rooms, location and rent? \n"
-                           f"{apartment_post.post_original_text}",
+                "content": f"Extract from the text the number of rooms, location and rent - {apartment_post.post_original_text}",
             }
         ]
 
-        response = openai.ChatCompletion.create(
-            model="gpt-3.5-turbo-0613",
-            messages=messages,
-            functions=self.functions,
-            function_call={"name": "build_apartment_data"},
+        response = openai.responses.parse(
+            model="gpt-5-mini-2025-08-07",
+            input=messages,
+            text_format=ApartmentData,
         )
-        response_message = response["choices"][0]["message"]
+        apartment_data = response.output_parsed
 
         try:
-            if not response_message.get("function_call"):
-                raise KeyError("'function_call' key in openai response was not found")
-
-            function_args_raw = response_message["function_call"]["arguments"]
-            logger.info(f"Extracted the following data from the post - {function_args_raw}")
-
-            function_args_parsed = json.loads(response_message["function_call"]["arguments"])
-
-            if not function_args_parsed.get("rooms") or \
-                    not function_args_parsed.get("location") or \
-                    not function_args_parsed.get("rent"):
-                logger.warning(f"Some data could not be parsed out "
-                               f"of the original text - {apartment_post.post_original_text}")
-
-            rooms = float(function_args_parsed.get("rooms") or 0)
-            if not rooms:
+            # Log warnings for missing or default values
+            if not apartment_data.rooms:
                 logger.warning(
                     "Could not extract number of rooms from the post, setting it to 0"
                 )
 
-            location = function_args_parsed.get("location") or "unknown"
-            if not location or location == "unknown":
+            if not apartment_data.location or apartment_data.location == "unknown":
                 logger.info(
                     "Could not extract location from the post, setting it to none"
                 )
 
-            rent = int(function_args_parsed.get("rent") or 0)
-            if not rent:
-                logger.info("Could not extract rent from the post, setting it to 0")
+            if not apartment_data.rent:
+                logger.info("Could not extract rent from the post")
 
-            apartment_post.rooms = rooms
-            apartment_post.location = location
-            apartment_post.rent = rent
+            # Set the values on the apartment post
+            apartment_post.rooms = apartment_data.rooms
+            apartment_post.location = apartment_data.location
+            
+            if not apartment_post.rent:
+                # We might already have a rent, but if not, we can set it from the extracted data
+                apartment_post.rent = apartment_data.rent
 
             return apartment_post
         except Exception:
