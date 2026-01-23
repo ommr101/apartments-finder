@@ -100,7 +100,6 @@ Set up the following environment variables using a `.env` file (should be locate
 | `TELEGRAM_BOT_APARTMENTS_GROUP_CHAT_ID` | The ID of the Telegram group to send the filtered apartments to. |
 | `TELEGRAM_BOT_APARTMENTS_LOGS_GROUP_CHAT_ID` | The ID of the Telegram group for logging purposes (Optional). |
 | `BRIGHTDATA_API_TOKEN` | The API token for BrightData. |
-| `BRIGHTDATA_DATASET_ID` | The dataset ID for BrightData. |
 | `FACEBOOK_GROUP_URLS` | A comma-separated list of Facebook group URLs to scrape apartment posts from. |
 
 ## Usage
@@ -160,7 +159,6 @@ You can deploy this application locally using Docker or to the cloud using Fly.i
        TELEGRAM_BOT_API_KEY=your_key \
        TELEGRAM_BOT_APARTMENTS_GROUP_CHAT_ID=your_id \
        BRIGHTDATA_API_TOKEN=your_token \
-       BRIGHTDATA_DATASET_ID=your_id \
        FACEBOOK_GROUP_URLS=your_urls
    ```
 

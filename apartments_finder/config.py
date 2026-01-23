@@ -25,7 +25,6 @@ class Config:
 
     # BrightData API settings
     BRIGHTDATA_API_TOKEN: str = os.environ["BRIGHTDATA_API_TOKEN"]
-    BRIGHTDATA_DATASET_ID: str = os.environ["BRIGHTDATA_DATASET_ID"]  
     
     # Convert Facebook group IDs to full URLs for BrightData
     FACEBOOK_GROUP_URLS: Set[str] = os.environ["FACEBOOK_GROUP_URLS"].split(',')

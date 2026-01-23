@@ -5,4 +5,4 @@ python-telegram-bot==20.3
 aiohttp==3.12.15
 pydantic==2.5.0
 pytz==2024.1
-aiohttp-retry==2.8.3
+brightdata-sdk==2.1.1
