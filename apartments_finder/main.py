@@ -113,7 +113,7 @@ async def scheduler():
     while True:
         try:
             # Check if we're within operating hours
-            if not is_within_operating_hours():
+            if is_within_operating_hours():
                 wait_seconds = seconds_until_next_valid_time()
                 next_valid_time = get_next_valid_time()
                 logger.info(f"Outside operating hours (09:00-23:00 Israel time). Waiting until {next_valid_time.strftime('%Y-%m-%d %H:%M:%S %Z')} ({wait_seconds/3600:.1f} hours)")

@@ -4,5 +4,6 @@ app.log
 __pycache__/
 /start.bat
 venv
+.venv
 launch.json
 .vscode

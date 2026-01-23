@@ -14,7 +14,7 @@
         "מחפשת"
       ],
       "max_post_minutes_difference": 720,
-      "max_post_text_len": 800
+      "max_post_text_len": 1500
     }
   ],
   "max_posts_to_enrich_in_run": 200,

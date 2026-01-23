@@ -1,7 +1,3 @@
-import asyncio
-import datetime
-import json
-
 import openai
 from pydantic import BaseModel, Field
 from config import config

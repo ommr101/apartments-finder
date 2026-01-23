@@ -1,9 +1,10 @@
-import asyncio
 from abc import ABC, abstractmethod
-from typing import AsyncIterator, List, Dict, Set
-from datetime import datetime, timedelta
+from typing import AsyncIterator, Set, List, Dict
+from datetime import datetime
 
-import aiohttp
+import asyncio
+from aiohttp import ClientTimeout
+from aiohttp_retry import RetryClient, ExponentialRetry
 
 from entities import ApartmentPost
 from logger import logger
@@ -51,28 +52,30 @@ class BrightDataFacebookGroupsScraper(ApartmentsScraper):
             "Authorization": f"Bearer {self.api_token}",
             "Content-Type": "application/json"
         }
-        self.session = aiohttp.ClientSession(
+        self.session = RetryClient(
             base_url=self.base_url,
-            headers=self._default_headers
+            headers=self._default_headers,
+            timeout=ClientTimeout(total=15),
+            retry_options=ExponentialRetry(attempts=5, statuses={502})
         )
 
     async def get_apartments(self) -> AsyncIterator[ApartmentPost]:
         """Main method to get apartments from BrightData API"""
         try:    
-            # Step 1: Create batch request for all groups
-            batch_payload = self._create_batch_payload()
-            logger.info(f"Starting BrightData batch job for {len(batch_payload)} groups")
+            # # Step 1: Create batch request for all groups
+            # batch_payload = self._create_batch_payload()
+            # logger.info(f"Starting BrightData batch job for {len(batch_payload)} groups")
             
-            # Step 2: Initiate the collection job
-            snapshot_id = await self._start_batch_collection_job(batch_payload)
-            logger.info(f"BrightData job started with snapshot_id: {snapshot_id}")
+            # # Step 2: Initiate the collection job
+            # snapshot_id = await self._start_batch_collection_job(batch_payload)
+            # logger.info(f"BrightData job started with snapshot_id: {snapshot_id}")
             
-            # Step 3: Poll until job completion
-            await self._wait_for_job_completion(snapshot_id)
-            logger.info(f"BrightData job completed for snapshot_id: {snapshot_id}")
+            # # Step 3: Poll until job completion
+            # await self._wait_for_job_completion(snapshot_id)
+            # logger.info(f"BrightData job completed for snapshot_id: {snapshot_id}")
             
             # Step 4: Fetch and yield results
-            async for apartment_post in self._fetch_batch_results(snapshot_id):
+            async for apartment_post in self._fetch_batch_results("sd_mkojwm97lysnvuipf"):
                 yield apartment_post
                 
         except Exception as e:
@@ -104,7 +107,7 @@ class BrightDataFacebookGroupsScraper(ApartmentsScraper):
 
     async def _cleanup_session(self) -> None:
         """Clean up and close the session"""
-        if self.session and not self.session.closed:
+        if self.session and not self.session._closed:
             await self.session.close()
             self.session = None
 
@@ -164,7 +167,9 @@ class BrightDataFacebookGroupsScraper(ApartmentsScraper):
         retry_count = 0
         
         while retry_count <= self.max_fetch_retries:
+            logger.info(f"Fetching results for snapshot_id: {snapshot_id}")
             async with self.session.get(f"snapshot/{snapshot_id}", params=params) as response:
+                logger.info(f"Response status: {response.status}")
                 if not (200 <= response.status < 300):
                     error_text = await response.text()
                     raise Exception(f"Failed to fetch results: {response.status} - {error_text}")
