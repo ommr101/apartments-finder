@@ -2,7 +2,6 @@ python-dotenv==1.0.0
 openai==1.99.2
 facebook-scraper==0.2.59
 python-telegram-bot==20.3
-aiohttp==3.12.15
 pydantic==2.5.0
 pytz==2024.1
 brightdata-sdk==2.1.1
