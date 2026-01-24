@@ -1,28 +1,35 @@
 import asyncio
+from datetime import datetime, timedelta
+import pytz
 
 import telegram
 
-from apartments_finder.apartment_post_enricher import (ApartmentPostEnricher)
-from apartments_finder.apartment_post_filter import (ApartmentPostFilterer)
-from apartments_finder.apartments_scraper import FacebookGroupsScraper, ApartmentsScraper
-from apartments_finder.config import config
-from apartments_finder.exceptions import EnrichApartmentPostError
-from apartments_finder.logger import logger
-
-bot = telegram.Bot(config.TELEGRAM_BOT_API_KEY)
-apartment_scraper: ApartmentsScraper = FacebookGroupsScraper(
-    config.FACEBOOK_USERNAME,
-    config.FACEBOOK_PASSWORD,
-    config.FACEBOOK_GROUPS,
-    config.POSTS_PER_GROUP_LIMIT,
-    config.TOTAL_POSTS_LIMIT
-)
-apartment_post_parser = ApartmentPostEnricher()
-
-apartment_post_filterer = ApartmentPostFilterer()
+from apartment_post_enricher import (ApartmentPostEnricher)
+from apartment_post_filter import (ApartmentPostFilterer)
+from apartments_scraper import BrightDataFacebookGroupsScraper, ApartmentsScraper
+from config import config
+from exceptions import EnrichApartmentPostError
+from logger import logger
 
 
 async def main():
+    bot = telegram.Bot(config.TELEGRAM_BOT_API_KEY)
+
+    apartment_scraper: ApartmentsScraper = BrightDataFacebookGroupsScraper(
+        api_token=config.BRIGHTDATA_API_TOKEN,
+        group_urls=config.FACEBOOK_GROUP_URLS,
+        posts_per_group_limit=config.POSTS_PER_GROUP_LIMIT,
+        total_posts_limit=config.TOTAL_POSTS_LIMIT,
+        # Filter posts from yesterday only
+        start_date=(datetime.now() - timedelta(days=1)).strftime("%m-%d-%Y"),
+        end_date=datetime.now().strftime("%m-%d-%Y"),
+        lookback_time_minutes=600
+    )
+
+    apartment_post_parser = ApartmentPostEnricher()
+
+    apartment_post_filterer = ApartmentPostFilterer()
+
     enriched_posts = 0
 
     try:
@@ -71,6 +78,64 @@ async def main():
             )
 
 
+async def scheduler():
+    """Run the main function every 3 hours continuously, but only between 09:00-23:00 Israel time."""
+    israel_tz = pytz.timezone('Asia/Jerusalem')
+    logger.info("Starting apartment finder scheduler - will run every 3 hours between 09:00-23:00 Israel time")
+    
+    def is_within_operating_hours():
+        """Check if current time is between 09:00 and 23:00 Israel time."""
+        now_israel = datetime.now(israel_tz)
+        current_hour = now_israel.hour
+        return 9 <= current_hour < 23
+    
+    def get_next_valid_time():
+        """Calculate when the next valid operating window starts."""
+        now_israel = datetime.now(israel_tz)
+        current_hour = now_israel.hour
+        
+        if current_hour < 9:
+            # Before 09:00 - wait until 09:00 today
+            next_run = now_israel.replace(hour=9, minute=0, second=0, microsecond=0)
+        else:
+            # After 23:00 - wait until 09:00 tomorrow
+            next_run = (now_israel + timedelta(days=1)).replace(hour=9, minute=0, second=0, microsecond=0)
+        
+        return next_run
+    
+    def seconds_until_next_valid_time():
+        """Calculate seconds to wait until next valid operating window."""
+        next_valid = get_next_valid_time()
+        now_israel = datetime.now(israel_tz)
+        return (next_valid - now_israel).total_seconds()
+    
+    while True:
+        try:
+            # Check if we're within operating hours
+            if not is_within_operating_hours():
+                wait_seconds = seconds_until_next_valid_time()
+                next_valid_time = get_next_valid_time()
+                logger.info(f"Outside operating hours (09:00-23:00 Israel time). Waiting until {next_valid_time.strftime('%Y-%m-%d %H:%M:%S %Z')} ({wait_seconds/3600:.1f} hours)")
+                await asyncio.sleep(wait_seconds)
+                continue
+            
+            logger.info("Starting apartment finder run...")
+            start_time = datetime.now()
+            
+            await main()
+            
+            end_time = datetime.now()
+            duration = end_time - start_time
+            logger.info(f"Apartment finder run completed in {duration.total_seconds():.2f} seconds")
+            
+        except Exception as e:
+            logger.exception(f"Error in scheduler: {e}")
+        
+        # Wait 3 hours, but check if we'll still be in operating hours
+        logger.info("Waiting 3 hours until next run...")
+        await asyncio.sleep(3 * 60 * 60)
+
+
 if __name__ == "__main__":
-    loop = asyncio.get_event_loop()
-    loop.run_until_complete(main())
+    # Run the scheduler instead of just main()
+    asyncio.run(scheduler())

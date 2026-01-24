@@ -23,11 +23,15 @@ class Config:
         "TELEGRAM_BOT_APARTMENTS_LOGS_GROUP_CHAT_ID"
     )
 
-    FACEBOOK_USERNAME: str = os.environ["FACEBOOK_USERNAME"]
-    FACEBOOK_PASSWORD: str = os.environ["FACEBOOK_PASSWORD"]
-    FACEBOOK_GROUPS: Set[str] = {
-        v.strip() for v in os.environ["FACEBOOK_GROUPS"].split(",") if v
-    }
+    # BrightData API settings
+    BRIGHTDATA_API_TOKEN: str = os.environ["BRIGHTDATA_API_TOKEN"]
+    
+    # Convert Facebook group IDs to full URLs for BrightData
+    FACEBOOK_GROUP_URLS: Set[str] = os.environ["FACEBOOK_GROUP_URLS"].split(',')
+    
+    # BrightData polling settings
+    BRIGHTDATA_POLL_INTERVAL: int = 30  # seconds
+    BRIGHTDATA_MAX_WAIT_TIME: int = 1800  # 30 minutes
 
     MAX_TEXT_LEN: int = 800
     MAX_MINUTES_DIFFERENCE: int = 150

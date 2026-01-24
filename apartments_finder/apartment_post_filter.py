@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 from typing import List
 
 from entities import ApartmentFilter, PostFilter, ApartmentPost
-from apartments_finder.logger import logger
+from logger import logger
 
 
 class ApartmentPostFilterer:
@@ -28,6 +28,15 @@ class ApartmentPostFilterer:
                 return True
 
             now = datetime.now()
+            # Ensure both datetimes have the same timezone awareness
+            if apartment_post.post_date.tzinfo is not None:
+                # post_date is timezone-aware, make now timezone-aware too
+                from datetime import timezone
+                now = now.replace(tzinfo=timezone.utc)
+            else:
+                # post_date is naive, make sure now is also naive
+                now = now.replace(tzinfo=None)
+            
             time_diff = now - apartment_post.post_date
             if time_diff >= timedelta(minutes=post_filter.max_post_minutes_difference):
                 logger.info(f"The post is from {apartment_post.post_date} and is too old")

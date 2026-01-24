@@ -1,10 +1,10 @@
 {
   "apartment_filters": [
     {
-      "min_rooms": 2,
-      "max_rooms": 3,
-      "min_rent": 4000,
-      "max_rent": 6000
+      "min_rooms": 0,
+      "max_rooms": 10,
+      "min_rent": 5000,
+      "max_rent": 8000
     }
   ],
   "post_filters": [
@@ -13,11 +13,11 @@
         "מחפש",
         "מחפשת"
       ],
-      "max_post_minutes_difference": 150,
-      "max_post_text_len": 800
+      "max_post_minutes_difference": 720,
+      "max_post_text_len": 1500
     }
   ],
-  "max_posts_to_enrich_in_run": 20,
-  "posts_per_group_limit": 30,
+  "max_posts_to_enrich_in_run": 200,
+  "posts_per_group_limit": 20,
   "total_posts_limit": 300
 }
